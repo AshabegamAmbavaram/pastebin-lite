@@ -1,11 +1,23 @@
+import { useState } from "react";
 import { useRouter } from "next/router";
 
 export default function NewPaste() {
+  const [content, setContent] = useState("");
   const router = useRouter();
 
-  const handleCreate = () => {
-    // temporary redirect
-    router.push("/");
+  const createPaste = async () => {
+    const res = await fetch("/api/pastes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        content,
+        ttl_seconds: 3600,
+        max_views: 5,
+      }),
+    });
+
+    const data = await res.json();
+    router.push(`/p/${data.id}`);
   };
 
   return (
@@ -15,14 +27,14 @@ export default function NewPaste() {
       <textarea
         rows="10"
         cols="60"
+        value={content}
+        onChange={(e) => setContent(e.target.value)}
         placeholder="Write your paste here..."
       />
 
       <br /><br />
 
-      <button onClick={handleCreate}>
-        Create Paste
-      </button>
+      <button onClick={createPaste}>Create Paste</button>
     </div>
   );
 }
